@@ -1,12 +1,13 @@
 # Sovereign AI System (Self-Hosted Open Model)
 
-Run an open-weight model on your own GPU, close the quality gap to a frontier API via LoRA/QLoRA and quantization, serve with vLLM, and find the monthly volume crossover where self-hosting pays off.
+Run `Qwen/Qwen2.5-3B-Instruct` on your own GPU, benchmark against Gemini 3.8 Flash (`google_genai:gemini-3.8-flash`) as the API upper bound and judge, fine-tune with LoRA/QLoRA, quantize, serve via vLLM, and compute the volume crossover where self-hosting pays off.
 
 ## Quick Start
 - **Notebook:** [`notebook.ipynb`](./notebook.ipynb)
 - **Runtime:** **GPU** (T4 for 3B models; L4 or A100 for faster tuning)
-- **Run Modes:** `QUICK_RUN = True` (50 train / 5 test BillSum bills) | `QUICK_RUN = False` (400 train / 30 test bills)
-- **Switchability:** Uses OpenAI-compatible vLLM endpoint (`base_url` swap in LangChain)
+- **Models & Stack:** `Qwen/Qwen2.5-3B-Instruct` (open baseline, LoRA/QLoRA, vLLM) + `google_genai:gemini-3.8-flash` (`langchain-google-genai`)
+- **Colab Auth:** Reads `GEMINI_API_KEY` or `GOOGLE_API_KEY` automatically from Colab Secrets
+- **Run Modes:** `QUICK_RUN = True` (50 train / 5 test bills) | `QUICK_RUN = False` (400 train / 30 test bills)
 
 ## Architecture & Decision Flowchart
 
@@ -15,26 +16,27 @@ Run an open-weight model on your own GPU, close the quality gap to a frontier AP
                                    │
                                    ▼
                  ┌───────────────────────────────────┐
-                 │  Step 0-1: GPU Setup & BillSum    │
-                 │  • Train / Test split             │
+                 │  Step 0-1: Auth, GPU & BillSum    │
+                 │  • load_gemini_key() via Secrets  │
+                 │  • Qwen2.5-3B + Train/Test split  │
                  └─────────────────┬─────────────────┘
                                    │
                                    ▼
                  ┌───────────────────────────────────┐
                  │  Step 2-3: Baseline vs Ceiling    │
-                 │  • Base open model score          │
-                 │  • Frontier API upper bound       │
+                 │  • Open 16-bit Qwen baseline      │
+                 │  • Gemini 3.8 Flash upper bound   │
                  └─────────────────┬─────────────────┘
                                    │
                                    ▼
                  ┌───────────────────────────────────┐
-                 │  Step 4: Fine-Tune (400 examples) │
+                 │  Step 4: Fine-Tune Qwen (LoRA)    │
                  └─────────────────┬─────────────────┘
                                    │
                LoRA ───────────────┴─────────────── QLoRA
                 │                                     │
                 ▼                                     ▼
-     [ Higher VRAM, full ]                [ Lower train_peak_gb ]
+     [ Higher VRAM, 16-bit ]              [ Lower train_peak_gb ]
                 │                                     │
                 └──────────────────┬──────────────────┘
                                    ▼
@@ -73,8 +75,3 @@ Run an open-weight model on your own GPU, close the quality gap to a frontier AP
                              ▼
                  ● Step 8: Record Winner in Decision Log
 ```
-
-## Key Decisions Captured
-- **Gap Closure:** Measure `(tuned - baseline) / (frontier - baseline)` after fine-tuning.
-- **Quantization:** Quantify VRAM savings vs. inference latency (8-bit overhead vs. 4-bit / 16-bit).
-- **Build vs. Buy:** Compute exact request volume floor where dedicated GPU beats per-token API billing.
