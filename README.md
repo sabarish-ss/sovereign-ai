@@ -1,9 +1,11 @@
 # Sovereign AI System (Self-Hosted Open Model)
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sabarish-ss/sovereign-ai/blob/main/notebook.ipynb)
+
 Run `Qwen/Qwen2.5-3B-Instruct` on your own GPU, benchmark against Gemini 3.8 Flash (`google_genai:gemini-3.8-flash`) as the API upper bound and judge, fine-tune with LoRA/QLoRA, quantize, serve via vLLM, and compute the volume crossover where self-hosting pays off.
 
 ## Quick Start
-- **Notebook:** [`notebook.ipynb`](./notebook.ipynb)
+- **Notebook:** [`notebook.ipynb`](./notebook.ipynb) | [Open directly in Google Colab](https://colab.research.google.com/github/sabarish-ss/sovereign-ai/blob/main/notebook.ipynb)
 - **Runtime:** **GPU** (T4 for 3B models; L4 or A100 for faster tuning)
 - **Models & Stack:** `Qwen/Qwen2.5-3B-Instruct` (open baseline, LoRA/QLoRA, vLLM) + `google_genai:gemini-3.8-flash` (`langchain-google-genai`)
 - **Colab Auth:** Reads `GEMINI_API_KEY` or `GOOGLE_API_KEY` automatically from Colab Secrets
